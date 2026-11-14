@@ -1,0 +1,196 @@
+<view wx:if="{{!hasLogin}}" class="login-wrap">
+  <button bindtap="wxLogin" class="login-btn">微信登录</button>
+</view>
+
+<view wx:else class="container">
+  <!-- 自定义导航占位（避开状态栏） -->
+  <navigation-bar title="工时记录" back="{{false}}" background="#f4f6f9"></navigation-bar>
+
+  <block wx:if="{{mainView === 'calendar'}}">
+  <!-- 月历（可翻月） -->
+  <view class="cal-nav">
+    <view class="cal-nav-btn" bindtap="prevMonth">‹</view>
+    <view class="cal-nav-title">{{rangeText}}</view>
+    <view class="cal-nav-btn {{periodOffset <= 0 ? 'disabled' : ''}}" bindtap="nextMonth">›</view>
+  </view>
+
+  <!-- 月历 -->
+  <view class="calendar">
+    <view class="cal-head">
+      <view class="cal-cell">一</view>
+      <view class="cal-cell">二</view>
+      <view class="cal-cell">三</view>
+      <view class="cal-cell">四</view>
+      <view class="cal-cell">五</view>
+      <view class="cal-cell">六</view>
+      <view class="cal-cell">日</view>
+    </view>
+    <view class="cal-grid">
+      <view class="cal-cell" wx:for="{{blanks}}" wx:key="*this"></view>
+      <view
+        class="cal-cell {{item.date === today ? 'cal-today' : ''}} {{item.date === selectedDate ? 'cal-selected' : ''}} {{item.overtime > 2 ? 'cal-ot-3' : item.overtime > 1 ? 'cal-ot-2' : item.overtime > 0 ? 'cal-ot-1' : ''}}"
+        wx:for="{{summary}}" wx:key="date"
+        data-date="{{item.date}}" bindtap="tapCalDay">
+        <view class="cal-day">{{item.day}}</view>
+        <view class="cal-hours" wx:if="{{item.hours > 0}}">{{item.hours}}h</view>
+        <view class="cal-ot" wx:if="{{item.overtime > 0}}">+{{item.overtime}}</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 新用户引导 -->
+  <view class="guide" wx:if="{{!stats.month.days}}">本月还没有打卡记录 · 去底部「打卡」页打卡，或用「补卡」补录</view>
+
+  <!-- 当天上下班（点日历切换日期，默认今天） -->
+  <view class="day-card">
+    <view class="day-main" wx:if="{{dayInfo}}">上班 {{dayInfo.first}} · 下班 {{dayInfo.last}}</view>
+    <view class="day-empty" wx:else>当天暂无打卡记录</view>
+    <view class="day-fix" wx:if="{{!dayInfo || dayOpenId}}" bindtap="fixDay">{{dayOpenId ? '补下班' : '补卡'}}</view>
+  </view>
+
+  <!-- 当月明细收纳按钮（与日历同宽） -->
+  <view class="detail-toggle" bindtap="toggleDetail">
+    {{showDetail ? '收起 ▲' : '当月明细 ▼'}}
+  </view>
+
+  <!-- 整月打卡明细 -->
+  <view class="record-list" wx:if="{{showDetail}}">
+    <view class="list-subtitle">打卡明细 · {{rangeText}}</view>
+    <view class="rec-item" wx:for="{{filterList}}" wx:key="id">
+      <view class="rec-main">
+        <view class="rec-date">{{item.date_part}}</view>
+        <view class="rec-time">{{item.time_part}} ~ {{item.end_part}}</view>
+        <view class="rec-remark" wx:if="{{item.remark}}">{{item.remark}}</view>
+      </view>
+      <view class="rec-side">
+        <view class="rec-hours">{{item.duration}}</view>
+        <view class="rec-ot" wx:if="{{item.hasOT}}">加班 {{item.overtime}}</view>
+      </view>
+      <view class="del-btn" data-id="{{item.id}}" bindtap="deleteRecord">删除</view>
+    </view>
+    <view wx:if="{{filterList.length === 0}}" class="empty">该月暂无打卡记录</view>
+  </view>
+
+  <!-- 分页 -->
+  <view class="page-bar" wx:if="{{showDetail}}">
+    <button bindtap="prevPage" disabled="{{page <= 1}}" size="mini">上一页</button>
+    <text>第 {{page}} 页 / 共 {{totalPages}} 页</text>
+    <button bindtap="nextPage" disabled="{{page >= totalPages}}" size="mini">下一页</button>
+  </view>
+
+  </block>
+
+  <!-- 打卡区 -->
+  <block wx:if="{{mainView === 'clock'}}">
+  <view class="clock-card">
+    <view class="clock-top">
+      <view class="clock-left">
+        <view class="clock-time">{{nowText}}</view>
+        <view class="clock-date">{{dateText}}</view>
+      </view>
+    </view>
+    <view class="clock-stats">
+      <view class="cs-item">
+        <view class="cs-num">{{stats.day.hours || 0}}h</view>
+        <view class="cs-label">今日工时</view>
+      </view>
+      <view class="cs-divider"></view>
+      <view class="cs-item">
+        <view class="cs-num ot">{{stats.day.overtime || 0}}h</view>
+        <view class="cs-label">今日加班</view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 概览：本周 / 本月 / 本年（表格） -->
+  <view class="period-card">
+    <view class="t-row t-head">
+      <view class="t-cell t-first"></view>
+      <view class="t-cell">工时</view>
+      <view class="t-cell">加班</view>
+      <view class="t-cell">出勤</view>
+    </view>
+    <view class="t-row">
+      <view class="t-cell t-first">本周</view>
+      <view class="t-cell num">{{stats.week.hours || 0}}h</view>
+      <view class="t-cell num ot">{{stats.week.overtime || 0}}h</view>
+      <view class="t-cell num">{{stats.week.days || 0}}</view>
+    </view>
+    <view class="t-row">
+      <view class="t-cell t-first">本月</view>
+      <view class="t-cell num">{{stats.month.hours || 0}}h</view>
+      <view class="t-cell num ot">{{stats.month.overtime || 0}}h</view>
+      <view class="t-cell num">{{stats.month.days || 0}}</view>
+    </view>
+    <view class="t-row">
+      <view class="t-cell t-first">本年</view>
+      <view class="t-cell num">{{stats.year.hours || 0}}h</view>
+      <view class="t-cell num ot">{{stats.year.overtime || 0}}h</view>
+      <view class="t-cell num">{{stats.year.days || 0}}</view>
+    </view>
+  </view>
+
+  <!-- 设置：标准上下班时间（打卡视图才显示） -->
+  <view class="setting-card">
+    <view class="title">标准上下班时间（用于计算加班）</view>
+    <view class="time-row">
+      <text>上班</text>
+      <picker mode="time" value="{{customStart}}" bindchange="bindCustomStart">
+        <view class="time-value">{{customStart}}</view>
+      </picker>
+      <text class="t-gap">下班</text>
+      <picker mode="time" value="{{customEnd}}" bindchange="bindCustomEnd">
+        <view class="time-value">{{customEnd}}</view>
+      </picker>
+      <view class="export-btn" bindtap="exportCSV">导出CSV</view>
+    </view>
+  </view>
+
+  <!-- 打卡按钮（设置卡下方，拇指易触达）+ 补卡 -->
+  <view class="punch-area">
+    <view class="punch-btn" wx:if="{{!working}}" bindtap="clockIn">上班打卡</view>
+    <view class="punch-btn out" wx:if="{{working}}" bindtap="clockOut">下班打卡</view>
+    <view class="punch-hint">{{working ? '工作中 · 已上班 ' + workedText : '未打卡 · 点击打卡上班'}}</view>
+
+    <!-- 补卡（有未结束打卡时只需补下班时间） -->
+    <block wx:if="{{showMakeup}}">
+      <view class="makeup-row">
+        <picker mode="date" value="{{makeupDate}}" end="{{today || selectedDate}}" bindchange="bindMakeupDate">
+          <view class="makeup-time">日期 {{makeupDate}}</view>
+        </picker>
+        <block wx:if="{{!dayOpenId}}">
+          <picker mode="time" value="{{makeupStart}}" bindchange="bindMakeupStart">
+            <view class="makeup-time {{makeupStart ? '' : 'placeholder'}}">上班 {{makeupStart || '选择'}}</view>
+          </picker>
+        </block>
+        <block wx:else>
+          <text class="makeup-sep">补下班</text>
+        </block>
+        <picker mode="time" value="{{makeupEnd}}" bindchange="bindMakeupEnd">
+          <view class="makeup-time {{makeupEnd ? '' : 'placeholder'}}">下班 {{makeupEnd || '选择'}}</view>
+        </picker>
+      </view>
+      <input
+        class="makeup-remark"
+        placeholder="备注（选填，如：忘打卡/外勤）"
+        placeholder-class="makeup-remark-ph"
+        value="{{makeupRemark}}"
+        bindinput="bindMakeupRemark" />
+      <view class="makeup-actions">
+        <view class="makeup-cancel" bindtap="cancelMakeup">取消</view>
+        <view class="makeup-confirm" bindtap="confirmMakeup">{{dayOpenId ? '确认补下班' : '确认补卡'}}</view>
+      </view>
+    </block>
+    <view class="makeup-btn" wx:else bindtap="openMakeup">{{todayOpenId ? '补下班' : '补卡'}}</view>
+  </view>
+
+  <!-- 占位：固定打卡按钮的高度，避免遮挡设置卡 -->
+  <view class="punch-space"></view>
+  </block>
+
+  <!-- 底部Tab：日历 / 打卡 -->
+  <view class="bottom-tabs">
+    <view class="bt-item {{mainView === 'calendar' ? 'active' : ''}}" data-view="calendar" bindtap="switchMain">日历</view>
+    <view class="bt-item {{mainView === 'clock' ? 'active' : ''}}" data-view="clock" bindtap="switchMain">打卡</view>
+  </view>
+</view>

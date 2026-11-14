@@ -1,0 +1,545 @@
+page {
+  background-color: #f4f6f9;
+}
+.login-wrap {
+  height: 100vh;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.login-btn {
+  width: 240rpx;
+}
+/* 覆盖 app.wxss 的默认 .container（flex+center 会让卡片收缩变窄） */
+.container {
+  display: block;
+  width: 100%;
+  padding: 0;
+  padding-bottom: 140rpx;
+  box-sizing: border-box;
+}
+
+/* ===== 顶部打卡卡 ===== */
+.clock-card {
+  background: linear-gradient(135deg, #1d3557 0%, #2a5a8c 100%);
+  border-radius: 16rpx;
+  padding: 32rpx;
+  color: #fff;
+  margin: 24rpx;
+}
+.clock-top {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.clock-left {
+  text-align: center;
+}
+.clock-time {
+  font-size: 72rpx;
+  font-weight: 600;
+  letter-spacing: 4rpx;
+}
+.clock-date {
+  font-size: 26rpx;
+  opacity: 0.75;
+  margin-top: 6rpx;
+}
+.clock-btn {
+  width: 170rpx;
+  height: 170rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #fff;
+  flex-shrink: 0;
+  box-shadow: 0 10rpx 30rpx rgba(0, 0, 0, 0.25);
+}
+.clock-btn.in {
+  background: linear-gradient(135deg, #07c160 0%, #05a04e 100%);
+}
+.clock-btn.out {
+  background: linear-gradient(135deg, #ff6b6b 0%, #e64545 100%);
+}
+.clock-btn:active {
+  transform: scale(0.96);
+}
+.clock-status {
+  font-size: 24rpx;
+  opacity: 0.7;
+  margin-top: 16rpx;
+}
+
+/* ===== 打卡大圆按钮（固定在底部Tab上方） ===== */
+.punch-area {
+  position: fixed;
+  left: 0;
+  bottom: 110rpx; /* 底部Tab高度 */
+  width: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding-top: 16rpx;
+  background: #f4f6f9;
+  z-index: 10;
+}
+.punch-space {
+  height: 340rpx; /* 打卡按钮固定区域占位 */
+}
+.punch-btn {
+  width: 220rpx;
+  height: 220rpx;
+  border-radius: 50%;
+  background: linear-gradient(135deg, #2a8c5a 0%, #1d6b45 100%);
+  color: #fff;
+  font-size: 36rpx;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 12rpx 30rpx rgba(29, 107, 69, 0.35);
+}
+.punch-btn.out {
+  background: linear-gradient(135deg, #ff6b6b 0%, #e64545 100%);
+  box-shadow: 0 12rpx 30rpx rgba(230, 69, 69, 0.35);
+}
+.punch-btn:active {
+  transform: scale(0.94);
+}
+.punch-hint {
+  font-size: 24rpx;
+  color: #999;
+  margin-top: 20rpx;
+}
+.clock-stats {
+  display: flex;
+  background: rgba(255, 255, 255, 0.12);
+  border-radius: 16rpx;
+  padding: 20rpx 0;
+  margin-top: 28rpx;
+}
+.cs-item {
+  flex: 1;
+  text-align: center;
+}
+.cs-divider {
+  width: 1rpx;
+  background: rgba(255, 255, 255, 0.25);
+}
+.cs-num {
+  font-size: 40rpx;
+  font-weight: 600;
+}
+.cs-num.ot {
+  color: #ffb3b3;
+}
+.cs-label {
+  font-size: 24rpx;
+  opacity: 0.75;
+  margin-top: 4rpx;
+}
+
+/* ===== 月历导航 ===== */
+.cal-nav {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 16rpx 24rpx;
+  margin: 24rpx 24rpx 16rpx;
+}
+.cal-nav-btn {
+  width: 56rpx;
+  height: 56rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 40rpx;
+  color: #2a5a8c;
+  border-radius: 50%;
+  background: #f0f4fa;
+}
+.cal-nav-btn.disabled {
+  color: #ccc;
+}
+.cal-nav-title {
+  font-size: 30rpx;
+  font-weight: 600;
+  color: #333;
+}
+
+/* ===== 本周概览（列宽与月历格子一样均匀铺满） ===== */
+.period-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 8rpx 24rpx;
+  margin: 24rpx 24rpx 24rpx;
+}
+.p-range {
+  font-size: 22rpx;
+  color: #999;
+  margin-bottom: 12rpx;
+}
+/* 表格式概览：四列等宽，铺满整行 */
+.t-row {
+  display: flex;
+  align-items: center;
+  padding: 10rpx 0;
+  border-bottom: 1rpx solid #f2f4f8;
+}
+.t-row:last-child {
+  border-bottom: none;
+}
+.t-cell {
+  flex: 1;
+  text-align: center;
+}
+.t-first {
+  font-size: 24rpx;
+  color: #666;
+}
+.t-head .t-cell {
+  font-size: 22rpx;
+  color: #999;
+}
+.num {
+  font-size: 28rpx;
+  font-weight: 600;
+  color: #1d3557;
+}
+.num.ot {
+  color: #ff4d4f;
+}
+
+/* ===== 月视图：日历 ===== */
+.calendar {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 0 24rpx 24rpx;
+}
+.cal-head {
+  display: flex;
+  margin-bottom: 8rpx;
+}
+.cal-head .cal-cell {
+  color: #999;
+  font-size: 26rpx;
+  text-align: center;
+}
+.cal-grid {
+  display: flex;
+  flex-wrap: wrap;
+}
+.cal-cell {
+  width: 14.28%;
+  padding: 16rpx 0;
+  text-align: center;
+  border-radius: 12rpx;
+  min-height: 128rpx;
+  box-sizing: border-box;
+  /* 用透明边框 + padding-box 裁切，制造格子之间的空隙 */
+  border: 5rpx solid transparent;
+  background-clip: padding-box;
+}
+.cal-today {
+  background-color: #e8f1fb;
+}
+/* 加班热力：按时长分三档，越深加班越多 */
+.cal-ot-1 {
+  background-color: #fff1f0;
+}
+.cal-ot-2 {
+  background-color: #ffd6d0;
+}
+.cal-ot-3 {
+  background-color: #ffab9f;
+}
+/* 日历选中的日期 */
+.cal-selected {
+  background-color: #dcebfb !important;
+  box-shadow: inset 0 0 0 3rpx #2a5a8c;
+}
+.cal-day {
+  font-size: 30rpx;
+  color: #333;
+}
+.cal-hours {
+  font-size: 24rpx;
+  color: #07c160;
+  margin-top: 4rpx;
+}
+.cal-ot {
+  font-size: 22rpx;
+  color: #ff4d4f;
+}
+
+/* ===== 底部Tab：日历 / 打卡 ===== */
+.bottom-tabs {
+  position: fixed;
+  left: 0;
+  bottom: 0;
+  width: 100%;
+  height: 110rpx;
+  background: #fff;
+  display: flex;
+  border-top: 1rpx solid #eee;
+  box-shadow: 0 -4rpx 16rpx rgba(0, 0, 0, 0.04);
+}
+.bt-item {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 30rpx;
+  color: #666;
+}
+.bt-item.active {
+  color: #1d3557;
+  font-weight: 600;
+}
+
+/* ===== 当天上下班卡片 ===== */
+.day-card {
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx 28rpx;
+  margin: 16rpx 24rpx 24rpx;
+}
+.day-main {
+  font-size: 32rpx;
+  font-weight: 600;
+  color: #333;
+  text-align: center;
+}
+.day-empty {
+  font-size: 26rpx;
+  color: #bbb;
+  text-align: center;
+}
+/* 当天卡片上的补卡/补下班入口 */
+.day-fix {
+  width: 200rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #2a5a8c;
+  background: #f0f4fa;
+  border-radius: 30rpx;
+  padding: 12rpx 0;
+  margin: 16rpx auto 0;
+}
+/* ===== 补卡 ===== */
+.makeup-btn {
+  width: 200rpx;
+  text-align: center;
+  font-size: 24rpx;
+  color: #2a5a8c;
+  background: #f0f4fa;
+  border-radius: 30rpx;
+  padding: 12rpx 0;
+  margin: 16rpx auto 0;
+}
+.makeup-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-top: 20rpx;
+}
+.makeup-time {
+  font-size: 28rpx;
+  color: #333;
+  background: #f0f4fa;
+  border-radius: 12rpx;
+  padding: 14rpx 28rpx;
+}
+.makeup-time.placeholder {
+  color: #bbb;
+}
+.makeup-sep {
+  font-size: 26rpx;
+  color: #999;
+  margin: 0 20rpx;
+}
+.makeup-actions {
+  display: flex;
+  justify-content: center;
+  margin-top: 20rpx;
+}
+.makeup-cancel {
+  font-size: 26rpx;
+  color: #999;
+  padding: 14rpx 40rpx;
+  border-radius: 30rpx;
+  background: #f5f5f5;
+  margin-right: 20rpx;
+}
+.makeup-confirm {
+  font-size: 26rpx;
+  color: #fff;
+  background: #1d3557;
+  padding: 14rpx 40rpx;
+  border-radius: 30rpx;
+}
+.makeup-remark {
+  width: 420rpx;
+  font-size: 24rpx;
+  color: #333;
+  background: #f7f9fc;
+  border-radius: 12rpx;
+  padding: 14rpx 24rpx;
+  margin-top: 16rpx;
+  box-sizing: border-box;
+}
+.makeup-remark-ph {
+  color: #bbb;
+}
+
+/* 新用户引导 */
+.guide {
+  background: #fff;
+  border-radius: 16rpx;
+  margin: 0 24rpx 16rpx;
+  padding: 20rpx 28rpx;
+  font-size: 24rpx;
+  color: #2a5a8c;
+  text-align: center;
+}
+
+/* ===== 当月明细按钮（与日历同宽） ===== */
+.detail-toggle {
+  text-align: center;
+  font-size: 26rpx;
+  color: #2a5a8c;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 20rpx 0;
+  margin: 0 24rpx 24rpx;
+}
+
+/* ===== 打卡明细 ===== */
+.list-subtitle {
+  font-size: 26rpx;
+  color: #999;
+  margin: 10rpx 24rpx 16rpx;
+}
+.record-list {
+  margin-bottom: 10rpx;
+}
+.rec-item {
+  display: flex;
+  align-items: center;
+  background: #fff;
+  border-radius: 16rpx;
+  padding: 24rpx;
+  margin: 0 24rpx 16rpx;
+}
+.rec-main {
+  flex: 1;
+  min-width: 0;
+}
+.rec-date {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+.rec-time {
+  font-size: 24rpx;
+  color: #666;
+  margin-top: 6rpx;
+}
+/* 当天明细：上下班时间一行式 */
+.rec-time-big {
+  font-size: 28rpx;
+  color: #333;
+  font-weight: 500;
+}
+.rec-remark {
+  font-size: 22rpx;
+  color: #bbb;
+  margin-top: 6rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.rec-side {
+  text-align: right;
+  margin-right: 20rpx;
+  flex-shrink: 0;
+}
+.rec-hours {
+  font-size: 30rpx;
+  color: #07c160;
+  font-weight: 600;
+}
+.rec-ot {
+  font-size: 22rpx;
+  color: #ff4d4f;
+  margin-top: 4rpx;
+}
+.del-btn {
+  flex-shrink: 0;
+  font-size: 22rpx;
+  color: #999;
+  padding: 8rpx 18rpx;
+  border: 1rpx solid #e5e5e5;
+  border-radius: 20rpx;
+}
+.empty {
+  text-align: center;
+  color: #999;
+  padding: 40rpx 0;
+  margin: 0 24rpx;
+  font-size: 28rpx;
+}
+
+/* ===== 分页 ===== */
+.page-bar {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  margin: 20rpx 24rpx 30rpx;
+  font-size: 26rpx;
+}
+
+/* ===== 设置卡 ===== */
+.setting-card {
+  background: #fff;
+  padding: 24rpx;
+  border-radius: 16rpx;
+  margin: 0 24rpx 30rpx;
+}
+.title {
+  font-size: 26rpx;
+  color: #666;
+  margin-bottom: 16rpx;
+}
+.time-row {
+  display: flex;
+  align-items: center;
+  font-size: 28rpx;
+}
+.time-row text {
+  color: #999;
+}
+.time-value {
+  border: 1rpx solid #e5e5e5;
+  padding: 10rpx 20rpx;
+  border-radius: 10rpx;
+  margin-left: 16rpx;
+  color: #333;
+}
+.t-gap {
+  margin-left: 32rpx;
+}
+.export-btn {
+  margin-left: auto;
+  font-size: 24rpx;
+  color: #2a5a8c;
+  padding: 10rpx 24rpx;
+  border: 1rpx solid #2a5a8c;
+  border-radius: 26rpx;
+}
