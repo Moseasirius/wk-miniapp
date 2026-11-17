@@ -63,7 +63,13 @@ Page({
           if (res.data && res.data.code === 0) {
             resolve(res.data.data)
           } else {
-            reject(new Error((res.data && res.data.msg) || "请求失败"))
+            const msg = (res.data && res.data.msg) || "请求失败"
+            if (msg === "登录状态无效") {
+              // 后端不认识这个身份（如更换了服务器/数据库），清掉旧身份回到登录页
+              ;["openid", "user_id", "nickname"].forEach((k) => wx.removeStorageSync(k))
+              this.setData({ hasLogin: false })
+            }
+            reject(new Error(msg))
           }
         },
         fail: () => reject(new Error("后端请求失败，请确认服务已启动"))
