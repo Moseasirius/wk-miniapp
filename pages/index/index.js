@@ -2,7 +2,7 @@
 // - 模拟器调试：http://127.0.0.1:8080（后端跑在本机）
 // - 真机调试：改成电脑局域网 IP（当前 192.168.0.108），手机与电脑同一 WiFi
 // - 正式发布：必须是 HTTPS 域名（小程序要求），后端需配证书
-const baseUrl = "http://122.51.64.225:8080"
+const baseUrl = "https://api.mosea.online"
 const MOCK = false
 
 Page({
