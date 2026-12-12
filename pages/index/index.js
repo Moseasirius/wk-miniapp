@@ -90,8 +90,47 @@ Page({
         customEnd: wx.getStorageSync("std_end") || "17:00"
       })
       this.refresh()
+    } else {
+      // 无本地身份时静默登录：wx.login 不弹授权窗，用户可先浏览界面
+      this.silentLogin()
     }
     this.startClock()
+  },
+
+  // 静默登录：拿 code 换 openid，全程无弹窗、无需用户手动授权
+  silentLogin() {
+    if (MOCK) {
+      this.setData({
+        hasLogin: true,
+        openid: "mock001",
+        userId: 1,
+        userInfo: { nickname: "测试用户" }
+      })
+      this.refresh()
+      return
+    }
+    wx.login({
+      success: async (res) => {
+        try {
+          const data = await this.request("/api/wx/login", { code: res.code })
+          wx.setStorageSync("openid", data.openid)
+          wx.setStorageSync("user_id", data.user_id)
+          this.setData({ openid: data.openid, userId: data.user_id, hasLogin: true })
+          const nickname = "测试用户"
+          await this.request("/api/user/save", {
+            openid: data.openid,
+            nickname,
+            std_start: this.data.customStart,
+            std_end: this.data.customEnd
+          })
+          wx.setStorageSync("nickname", nickname)
+          this.setData({ userInfo: { nickname } })
+          this.refresh()
+        } catch (e) {
+          // 静默登录失败不打断浏览，界面照常可见，下次 onShow 会重试
+        }
+      }
+    })
   },
 
   // 实时时钟
@@ -207,8 +246,13 @@ Page({
 
   // 切后台再回来时刷新统计（30 秒内不重复刷）
   onShow() {
-    if (this.data.hasLogin && Date.now() - (this._lastRefresh || 0) > 30000) {
-      this.refresh()
+    if (this.data.hasLogin) {
+      if (Date.now() - (this._lastRefresh || 0) > 30000) {
+        this.refresh()
+      }
+    } else {
+      // 上次静默登录失败，回到页面时重试
+      this.silentLogin()
     }
   },
 
