@@ -208,6 +208,7 @@ Page({
 
   refresh() {
     this._lastRefresh = Date.now()
+    this._csvPath = "" // 数据刷新后旧的导出文件作废，确保导出最新
     this.getRecordList()
     this.getStats()
     this.checkRunning()
@@ -554,22 +555,42 @@ Page({
     }
   },
 
+  // 导出 CSV：微信要求 shareFileMessage 在点击的同步调用链里触发，
+  // 所以先下载到用户目录缓存，用户再点一次即可转发到微信（文件传输助手/好友）
   exportCSV() {
     if (this.needLogin()) return
+    // 已下载好 → 在点击的同步上下文里直接转发
+    if (this._csvPath) {
+      wx.shareFileMessage({
+        filePath: this._csvPath,
+        fileName: "工时记录.csv",
+        success: () => { this._csvPath = "" },
+        fail: () => {
+          this._csvPath = ""
+          wx.showToast({ title: "已取消，可再次导出", icon: "none" })
+        }
+      })
+      return
+    }
+    // 首次点击：下载到用户目录（持久，且可转发），缓存路径
+    wx.showLoading({ title: "正在生成..." })
+    const filePath = `${wx.env.USER_DATA_PATH}/worktime.csv`
     wx.downloadFile({
       url: `${baseUrl}/api/record/export?user_id=${this.data.userId}&openid=${encodeURIComponent(this.data.openid || wx.getStorageSync("openid") || "")}`,
+      filePath,
       success: (res) => {
+        wx.hideLoading()
         if (res.statusCode !== 200) {
           wx.showToast({ title: "导出失败", icon: "none" })
           return
         }
-        wx.shareFileMessage({
-          filePath: res.filePath,
-          success: () => {},
-          fail: () => wx.showToast({ title: "已下载到临时目录", icon: "none" })
-        })
+        this._csvPath = filePath
+        wx.showToast({ title: "再点一次「导出CSV」发送", icon: "none", duration: 2500 })
       },
-      fail: () => wx.showToast({ title: "导出失败", icon: "none" })
+      fail: () => {
+        wx.hideLoading()
+        wx.showToast({ title: "导出失败", icon: "none" })
+      }
     })
   },
 
