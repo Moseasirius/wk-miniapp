@@ -571,5 +571,22 @@ Page({
       },
       fail: () => wx.showToast({ title: "导出失败", icon: "none" })
     })
+  },
+
+  // 转发给好友/群（右上角「...」→ 转发）
+  onShareAppMessage() {
+    return {
+      title: "工时记录 · 打卡与工时统计",
+      path: "/pages/index/index",
+      imageUrl: ""
+    }
+  },
+
+  // 分享到朋友圈
+  onShareTimeline() {
+    return {
+      title: "工时记录 · 打卡与工时统计",
+      query: ""
+    }
   }
 })
