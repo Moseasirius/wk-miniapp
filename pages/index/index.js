@@ -64,7 +64,8 @@ Page({
             resolve(res.data.data)
           } else {
             const msg = (res.data && res.data.msg) || "请求失败"
-            if (msg === "登录状态无效") {
+            // 后端文案可能带后缀（如"登录状态无效，请重新登录"），用包含判断
+            if (typeof msg === "string" && msg.indexOf("登录状态无效") >= 0) {
               // 后端不认识这个身份（换了 appid/服务器），清掉旧身份回到浏览状态
               ;["openid", "user_id", "nickname"].forEach((k) => wx.removeStorageSync(k))
               this.setData({ hasLogin: false })
