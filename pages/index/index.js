@@ -65,9 +65,15 @@ Page({
           } else {
             const msg = (res.data && res.data.msg) || "请求失败"
             if (msg === "登录状态无效") {
-              // 后端不认识这个身份（如更换了服务器/数据库），清掉旧身份回到登录页
+              // 后端不认识这个身份（换了 appid/服务器），清掉旧身份后静默重新登录
               ;["openid", "user_id", "nickname"].forEach((k) => wx.removeStorageSync(k))
               this.setData({ hasLogin: false })
+              // 防止重复触发：仅在首次失效时重登
+              if (!this._relogining) {
+                this._relogining = true
+                this.silentLogin()
+                setTimeout(() => { this._relogining = false }, 3000)
+              }
             }
             reject(new Error(msg))
           }
