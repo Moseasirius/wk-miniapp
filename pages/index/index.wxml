@@ -2,6 +2,12 @@
   <!-- 自定义导航占位（避开状态栏） -->
   <navigation-bar title="工时记录" back="{{false}}" background="#f4f6f9"></navigation-bar>
 
+  <!-- 未登录提示条：不阻断浏览，用户可自行选择登录 -->
+  <view wx:if="{{!hasLogin}}" class="login-banner">
+    <view class="login-banner-text">登录后可打卡、查看并同步你的工时记录</view>
+    <button class="login-banner-btn" bindtap="wxLogin">登录</button>
+  </view>
+
   <block wx:if="{{mainView === 'calendar'}}">
   <!-- 月历（可翻月） -->
   <view class="cal-nav">

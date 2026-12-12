@@ -65,15 +65,9 @@ Page({
           } else {
             const msg = (res.data && res.data.msg) || "请求失败"
             if (msg === "登录状态无效") {
-              // 后端不认识这个身份（换了 appid/服务器），清掉旧身份后静默重新登录
+              // 后端不认识这个身份（换了 appid/服务器），清掉旧身份回到浏览状态
               ;["openid", "user_id", "nickname"].forEach((k) => wx.removeStorageSync(k))
               this.setData({ hasLogin: false })
-              // 防止重复触发：仅在首次失效时重登
-              if (!this._relogining) {
-                this._relogining = true
-                this.silentLogin()
-                setTimeout(() => { this._relogining = false }, 3000)
-              }
             }
             reject(new Error(msg))
           }
@@ -81,6 +75,13 @@ Page({
         fail: () => reject(new Error("后端请求失败，请确认服务已启动"))
       })
     })
+  },
+
+  // 需要登录的操作：未登录时引导用户点顶部「登录」
+  needLogin() {
+    if (this.data.hasLogin) return false
+    wx.showToast({ title: "请先登录后再操作", icon: "none" })
+    return true
   },
 
   onLoad() {
@@ -96,47 +97,9 @@ Page({
         customEnd: wx.getStorageSync("std_end") || "17:00"
       })
       this.refresh()
-    } else {
-      // 无本地身份时静默登录：wx.login 不弹授权窗，用户可先浏览界面
-      this.silentLogin()
     }
+    // 无本地身份时保持浏览状态，由用户自行点击「登录」按钮
     this.startClock()
-  },
-
-  // 静默登录：拿 code 换 openid，全程无弹窗、无需用户手动授权
-  silentLogin() {
-    if (MOCK) {
-      this.setData({
-        hasLogin: true,
-        openid: "mock001",
-        userId: 1,
-        userInfo: { nickname: "测试用户" }
-      })
-      this.refresh()
-      return
-    }
-    wx.login({
-      success: async (res) => {
-        try {
-          const data = await this.request("/api/wx/login", { code: res.code })
-          wx.setStorageSync("openid", data.openid)
-          wx.setStorageSync("user_id", data.user_id)
-          this.setData({ openid: data.openid, userId: data.user_id, hasLogin: true })
-          const nickname = "测试用户"
-          await this.request("/api/user/save", {
-            openid: data.openid,
-            nickname,
-            std_start: this.data.customStart,
-            std_end: this.data.customEnd
-          })
-          wx.setStorageSync("nickname", nickname)
-          this.setData({ userInfo: { nickname } })
-          this.refresh()
-        } catch (e) {
-          // 静默登录失败不打断浏览，界面照常可见，下次 onShow 会重试
-        }
-      }
-    })
   },
 
   // 实时时钟
@@ -252,13 +215,8 @@ Page({
 
   // 切后台再回来时刷新统计（30 秒内不重复刷）
   onShow() {
-    if (this.data.hasLogin) {
-      if (Date.now() - (this._lastRefresh || 0) > 30000) {
-        this.refresh()
-      }
-    } else {
-      // 上次静默登录失败，回到页面时重试
-      this.silentLogin()
+    if (this.data.hasLogin && Date.now() - (this._lastRefresh || 0) > 30000) {
+      this.refresh()
     }
   },
 
@@ -279,6 +237,7 @@ Page({
   },
 
   async clockIn() {
+    if (this.needLogin()) return
     if (this.data.working) {
       wx.showToast({ title: "你已经上班了，请先下班", icon: "none" })
       return
@@ -299,6 +258,7 @@ Page({
   },
 
   async clockOut() {
+    if (this.needLogin()) return
     if (!this.data.working) {
       wx.showToast({ title: "请先上班打卡", icon: "none" })
       return
@@ -409,6 +369,7 @@ Page({
     } catch (e) { /* 静默失败 */ }
   },
   async confirmMakeup() {
+    if (this.needLogin()) return
     const { makeupDate, makeupStart, makeupEnd, dayOpenId } = this.data
     if (dayOpenId) {
       // 补下班：给未结束的记录补一个结束时间
@@ -573,6 +534,7 @@ Page({
   },
 
   async deleteRecord(e) {
+    if (this.needLogin()) return
     const id = e.currentTarget.dataset.id
     const confirm = await new Promise(resolve =>
       wx.showModal({
@@ -592,6 +554,7 @@ Page({
   },
 
   exportCSV() {
+    if (this.needLogin()) return
     wx.downloadFile({
       url: `${baseUrl}/api/record/export?user_id=${this.data.userId}&openid=${encodeURIComponent(this.data.openid || wx.getStorageSync("openid") || "")}`,
       success: (res) => {

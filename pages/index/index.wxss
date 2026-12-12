@@ -10,6 +10,34 @@ page {
 .login-btn {
   width: 240rpx;
 }
+/* 未登录提示条：非阻断，可自由浏览界面 */
+.login-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin: 16rpx 24rpx 8rpx;
+  padding: 18rpx 24rpx;
+  background: #fff;
+  border-radius: 16rpx;
+  box-shadow: 0 2rpx 12rpx rgba(0, 0, 0, 0.05);
+}
+.login-banner-text {
+  flex: 1;
+  font-size: 26rpx;
+  color: #555;
+  line-height: 1.5;
+}
+.login-banner-btn {
+  margin: 0 0 0 16rpx;
+  padding: 0;
+  width: 130rpx;
+  height: 60rpx;
+  line-height: 60rpx;
+  font-size: 26rpx;
+  color: #fff;
+  background: #4a90e2;
+  border-radius: 30rpx;
+}
 /* 覆盖 app.wxss 的默认 .container（flex+center 会让卡片收缩变窄） */
 .container {
   display: block;
